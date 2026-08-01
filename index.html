@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>QuickMove Ops — Relocation Tracker</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+    :root {
+      --bg: #EEF1F5;
+      --surface: #FFFFFF;
+      --ink: #16233B;
+      --ink-soft: #5A6B84;
+      --line: #D7DEE6;
+      --amber: #F2A93B;
+      --amber-bg: #FEF3E2;
+      --teal: #2E9E86;
+      --teal-bg: #E6F5F1;
+      --red: #D6493F;
+      --red-bg: #FCEAE9;
+      --slate: #8A97AB;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 24px 80px;
+    }
+
+    /* header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 30px;
+      letter-spacing: 0.5px;
+      margin: 0;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .brand .tag {
+      font-size: 13px;
+      color: var(--ink-soft);
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .who {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .who select {
+      font-family: 'IBM Plex Sans', sans-serif;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* stat strip */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .stat {
+      background: var(--surface);
+      padding: 14px 16px;
+    }
+
+    .stat .n {
+      font-family: 'Oswald', sans-serif;
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .stat .l {
+      font-size: 11px;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 4px;
+    }
+
+    .stat.risk .n {
+      color: var(--red);
+    }
+
+    /* toolbar */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar input[type=text] {
+      flex: 1;
+      min-width: 180px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--surface);
+    }
+
+    .toolbar select {
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      font-size: 13px;
+      background: var(--surface);
+      font-family: inherit;
+      color: var(--ink);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 7px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'IBM Plex Sans', sans-serif;
+      transition: transform .08s ease, box-shadow .12s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 2px 10px rgba(22, 35, 59, 0.25);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .btn-ghost:hover {
+      background: #f4f6f9;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+    }
+
+    /* board */
+    .board {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px 20px;
+      border-left: 4px solid var(--slate);
+      cursor: pointer;
+    }
+
+    .card.status-risk {
+      border-left-color: var(--red);
+    }
+
+    .card.status-ontrack {
+      border-left-color: var(--amber);
+    }
+
+    .card.status-complete {
+      border-left-color: var(--teal);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .route {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .route .dash {
+      color: var(--slate);
+      font-size: 13px;
+      letter-spacing: 2px;
+    }
+
+    .meta-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+
+    .badge.risk {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .badge.ontrack {
+      background: var(--amber-bg);
+      color: #9a6714;
+    }
+
+    .badge.complete {
+      background: var(--teal-bg);
+      color: var(--teal);
+    }
+
+    /* journey track */
+    .journey {
+      display: flex;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+    .station {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      flex: 1;
+    }
+
+    .station .dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #EDF0F4;
+      border: 2px solid var(--line);
+      font-size: 14px;
+      z-index: 2;
+      transition: all .15s ease;
+    }
+
+    .station.done .dot {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    .station.progress .dot {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #fff;
+    }
+
+    .station.blocked .dot {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+
+    .station .lbl {
+      font-size: 10.5px;
+      color: var(--ink-soft);
+      margin-top: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      font-weight: 500;
+    }
+
+    .station .line {
+      position: absolute;
+      top: 14px;
+      left: -50%;
+      width: 100%;
+      height: 2px;
+      background: var(--line);
+      z-index: 1;
+    }
+
+    .station.done .line,
+    .station.progress .line,
+    .station.blocked .line {
+      background: var(--slate);
+    }
+
+    .station:first-child .line {
+      display: none;
+    }
+
+    /* empty state */
+    .empty {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--ink-soft);
+    }
+
+    .empty .big {
+      font-family: 'Oswald', sans-serif;
+      font-size: 20px;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    /* modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(22, 35, 59, 0.45);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 20px;
+      overflow-y: auto;
+      z-index: 50;
+    }
+
+    .overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      max-width: 640px;
+      width: 100%;
+      padding: 26px 28px 30px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal h2 {
+      font-family: 'Oswald', sans-serif;
+      text-transform: uppercase;
+      font-size: 20px;
+      margin: 0 0 4px;
+    }
+
+    .modal .sub {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      font-family: 'IBM Plex Mono', monospace;
+      margin-bottom: 18px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #FBFCFD;
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    /* detail modal */
+    .detail-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 7px 13px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink-soft);
+    }
+
+    .tab-btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .tab-btn.st-done {
+      border-color: var(--teal);
+    }
+
+    .tab-btn.st-progress {
+      border-color: var(--amber);
+    }
+
+    .tab-btn.st-blocked {
+      border-color: var(--red);
+    }
+
+    .status-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink-soft);
+    }
+
+    .status-chip.sel-notstarted {
+      background: #EDF0F4;
+      color: var(--ink-soft);
+      border-color: #EDF0F4;
+    }
+
+    .status-chip.sel-progress {
+      background: var(--amber-bg);
+      color: #9a6714;
+      border-color: var(--amber);
+    }
+
+    .status-chip.sel-done {
+      background: var(--teal-bg);
+      color: var(--teal);
+      border-color: var(--teal);
+    }
+
+    .status-chip.sel-blocked {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 12px;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 7px 0;
+      border-bottom: 1px solid #F0F2F5;
+      font-size: 13.5px;
+    }
+
+    .checklist li input {
+      margin-top: 3px;
+    }
+
+    .checklist li.checked span {
+      text-decoration: line-through;
+      color: var(--ink-soft);
+    }
+
+    .ai-box {
+      background: #F7F9FB;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+
+    .ai-box .out {
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      margin-top: 10px;
+      color: var(--ink);
+    }
+
+    .log-entry {
+      font-size: 12.5px;
+      padding: 7px 0;
+      border-bottom: 1px solid #F0F2F5;
+      color: var(--ink-soft);
+    }
+
+    .log-entry b {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .err {
+      color: var(--red);
+      font-size: 12.5px;
+      margin-top: 8px;
+    }
+
+    .spin {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 2px solid #ddd;
+      border-top-color: var(--ink);
+      border-radius: 50%;
+      animation: sp .7s linear infinite;
+      margin-right: 6px;
+      vertical-align: -1px;
+    }
+
+    @keyframes sp {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .close-x {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--ink-soft);
+    }
+
+    .modal {
+      position: relative;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <div class="header">
+      <div class="brand">
+        <h1>QuickMove Ops</h1>
+        <span class="tag">// relocation tracker — v1</span>
+      </div>
+      <div class="who">
+        Viewing as
+        <select id="whoSelect">
+          <option>Aditi</option>
+          <option>Rahul</option>
+          <option>Priya</option>
+          <option>Sameer</option>
+          <option>Neha</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="stats" id="statStrip"></div>
+
+    <div class="toolbar">
+      <input type="text" id="searchBox" placeholder="Search by customer or city…">
+      <select id="riskFilter">
+        <option value="all">All relocations</option>
+        <option value="risk">At risk only</option>
+        <option value="mine">Assigned to me</option>
+      </select>
+      <button class="btn btn-ghost" id="refreshBtn">Refresh</button>
+      <button class="btn btn-primary" id="newBtn">+ New relocation</button>
+    </div>
+
+    <div class="board" id="board"></div>
+
+  </div>
+
+  <!-- New relocation modal -->
+  <div class="overlay" id="newOverlay">
+    <div class="modal">
+      <button class="close-x" data-close="newOverlay">✕</button>
+      <h2>New relocation</h2>
+      <div class="sub">This creates the shared record every ops person will see and update.</div>
+      <div class="row2">
+        <div class="field"><label>Customer name</label><input id="f_name" type="text" placeholder="e.g. Rohan Verma">
+        </div>
+        <div class="field"><label>Family size</label><input id="f_family" type="text"
+            placeholder="e.g. 2 adults, 1 child"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Origin city</label><input id="f_origin" type="text" placeholder="e.g. Mumbai"></div>
+        <div class="field"><label>Destination city</label><input id="f_dest" type="text" placeholder="e.g. Pune"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Move-in date</label><input id="f_date" type="date"></div>
+        <div class="field"><label>Assigned ops owner</label>
+          <select id="f_owner">
+            <option>Aditi</option>
+            <option>Rahul</option>
+            <option>Priya</option>
+            <option>Sameer</option>
+            <option>Neha</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Notes (optional)</label><textarea id="f_notes"
+          placeholder="Anything worth flagging up front — pets, tight budget, urgent timeline…"></textarea></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" data-close="newOverlay">Cancel</button>
+        <button class="btn btn-primary" id="createBtn">Create relocation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail modal -->
+  <div class="overlay" id="detailOverlay">
+    <div class="modal" style="max-width:720px;">
+      <button class="close-x" data-close="detailOverlay">✕</button>
+      <h2 id="d_title">—</h2>
+      <div class="sub" id="d_sub">—</div>
+
+      <div class="detail-tabs" id="d_tabs"></div>
+      <div class="status-row" id="d_statusRow"></div>
+      <ul class="checklist" id="d_checklist"></ul>
+      <div id="d_generateWrap"></div>
+
+      <div class="ai-box">
+        <button class="btn btn-ghost btn-sm" id="d_draftMsgBtn">Draft customer WhatsApp update</button>
+        <div class="err" id="d_msgErr"></div>
+        <div class="out" id="d_msgOut"></div>
+      </div>
+
+      <div class="field" style="margin-top:16px;">
+        <label>Add a log note</label>
+        <textarea id="d_noteInput" placeholder="Replace the WhatsApp scroll — log what happened here."></textarea>
+        <div style="text-align:right;margin-top:6px;"><button class="btn btn-ghost btn-sm" id="d_addNoteBtn">Add
+            note</button></div>
+      </div>
+      <div id="d_log"></div>
+    </div>
+  </div>
+
+  <script>
+    const STATIONS = [
+      { key: 'housing', label: 'Housing', icon: '🏠' },
+      { key: 'movers', label: 'Movers', icon: '🚚' },
+      { key: 'utilities', label: 'Utilities', icon: '🔌' },
+      { key: 'paperwork', label: 'Paperwork', icon: '📄' },
+      { key: 'postmove', label: 'Orientation', icon: '📍' }
+    ];
+    const OWNERS = ['Aditi', 'Rahul', 'Priya', 'Sameer', 'Neha'];
+    const BOARD_KEY = 'relocations-board';
+
+    // ----------------------------
+    // Gemini API Configuration
+    // ----------------------------
+    const API_KEY_STORAGE = "GEMINI_API_KEY";
+
+    function getApiKey() {
+      return localStorage.getItem(API_KEY_STORAGE) || "";
+    }
+
+    function saveApiKey(key) {
+      localStorage.setItem(API_KEY_STORAGE, key.trim());
+    }
+
+    async function ensureApiKey() {
+      let key = getApiKey();
+
+      if (key) return key;
+
+      key = prompt(
+        `Enter your Gemini API Key
+
+Example:
+sk-ant-api03-xxxxxxxxxxxxxxxx
+
+Your key is stored only in this browser.`);
+
+      if (!key) throw new Error("API key required.");
+
+      saveApiKey(key);
+
+      return key;
+    }
+
+    async function callGemini(promptText) {
+
+      const apiKey = await ensureApiKey();
+
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${apiKey}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  {
+                    text: promptText
+                  }
+                ]
+              }
+            ]
+          })
+        }
+      );
+
+      if (!response.ok) {
+
+        const txt = await response.text();
+
+        throw new Error(txt);
+
+      }
+
+      const data = await response.json();
+
+      return data.candidates[0].content.parts[0].text;
+
+    }
+
+    let relocations = [];
+    let currentId = null;
+
+    // Storage adapter: uses Claude's shared artifact storage when available (so the
+    // whole ops team sees the same board inside Claude), and falls back to this
+    // browser's localStorage when the tool is run standalone (double-clicked,
+    // opened via VS Code/Live Server, or hosted on your own domain).
+    const hasClaudeStorage = typeof window.storage !== 'undefined';
+
+    async function storageGet(key) {
+      if (hasClaudeStorage) {
+        try { return await window.storage.get(key, true); } catch (e) { return null; }
+      }
+      const raw = localStorage.getItem(key);
+      return raw ? { value: raw } : null;
+    }
+    async function storageSet(key, value) {
+      if (hasClaudeStorage) {
+        try { return await window.storage.set(key, value, true); } catch (e) { return null; }
+      }
+      localStorage.setItem(key, value);
+      return { value };
+    }
+
+    function emptyStation() { return { status: 'notstarted', checklist: [], generated: false }; }
+    function newStations() {
+      const s = {};
+      STATIONS.forEach(st => s[st.key] = emptyStation());
+      return s;
+    }
+
+    async function loadBoard() {
+      try {
+        const res = await storageGet(BOARD_KEY);
+        relocations = res && res.value ? JSON.parse(res.value) : [];
+      } catch (e) {
+        relocations = [];
+      }
+      render();
+    }
+
+    async function saveBoard() {
+      try {
+        await storageSet(BOARD_KEY, JSON.stringify(relocations));
+      } catch (e) {
+        console.error('Save failed', e);
+      }
+    }
+
+    function daysUntil(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      const now = new Date(); now.setHours(0, 0, 0, 0);
+      return Math.round((d - now) / 86400000);
+    }
+
+    function computeRisk(r) {
+      const stations = Object.values(r.stations);
+      if (stations.some(s => s.status === 'blocked')) return 'risk';
+      const allDone = stations.every(s => s.status === 'done');
+      if (allDone) return 'complete';
+      const dleft = daysUntil(r.moveDate);
+      const utilNotStarted = r.stations.utilities.status === 'notstarted';
+      const moversNotStarted = r.stations.movers.status === 'notstarted';
+      if (dleft <= 3 && (utilNotStarted || moversNotStarted)) return 'risk';
+      if (dleft < 0 && !allDone) return 'risk';
+      return 'ontrack';
+    }
+
+    function renderStats() {
+      const total = relocations.length;
+      const risk = relocations.filter(r => computeRisk(r) === 'risk').length;
+      const complete = relocations.filter(r => computeRisk(r) === 'complete').length;
+      const avgDays = total ? Math.round(relocations.reduce((a, r) => a + daysUntil(r.moveDate), 0) / total) : 0;
+      document.getElementById('statStrip').innerHTML = `
+    <div class="stat"><div class="n">${total}</div><div class="l">Active relocations</div></div>
+    <div class="stat risk"><div class="n">${risk}</div><div class="l">At risk right now</div></div>
+    <div class="stat"><div class="n">${complete}</div><div class="l">Completed</div></div>
+    <div class="stat"><div class="n">${avgDays}</div><div class="l">Avg. days to move</div></div>
+  `;
+    }
+
+    function render() {
+      renderStats();
+      const q = document.getElementById('searchBox').value.trim().toLowerCase();
+      const filter = document.getElementById('riskFilter').value;
+      const who = document.getElementById('whoSelect').value;
+
+      let list = relocations.slice().sort((a, b) => daysUntil(a.moveDate) - daysUntil(b.moveDate));
+      if (q) {
+        list = list.filter(r => (r.customerName + ' ' + r.origin + ' ' + r.destination).toLowerCase().includes(q));
+      }
+      if (filter === 'risk') list = list.filter(r => computeRisk(r) === 'risk');
+      if (filter === 'mine') list = list.filter(r => r.owner === who);
+
+      const board = document.getElementById('board');
+      if (list.length === 0) {
+        board.innerHTML = `<div class="empty"><div class="big">No relocations here yet</div>Create one to start tracking it instead of losing it in a WhatsApp thread.</div>`;
+        return;
+      }
+
+      board.innerHTML = list.map(r => {
+        const risk = computeRisk(r);
+        const dleft = daysUntil(r.moveDate);
+        const badgeText = risk === 'risk' ? 'At risk' : risk === 'complete' ? 'Complete' : 'On track';
+        const dayLabel = dleft < 0 ? `${Math.abs(dleft)}d overdue` : dleft === 0 ? 'Moving today' : `${dleft}d to move`;
+        return `
+    <div class="card status-${risk}" onclick="openDetail('${r.id}')">
+      <div class="card-top">
+        <div>
+          <div class="route">${r.origin} <span class="dash">-- -- ➤</span> ${r.destination}</div>
+          <div class="meta-row">
+            <span>${r.customerName}</span>
+            <span>${r.moveDate} · ${dayLabel}</span>
+            <span>Owner: ${r.owner}</span>
+          </div>
+        </div>
+        <span class="badge ${risk}">${badgeText}</span>
+      </div>
+      <div class="journey">
+        ${STATIONS.map(st => {
+          const s = r.stations[st.key];
+          const cls = s.status === 'done' ? 'done' : s.status === 'inprogress' ? 'progress' : s.status === 'blocked' ? 'blocked' : '';
+          const dotContent = s.status === 'done' ? '✓' : st.icon;
+          return `<div class="station ${cls}"><div class="line"></div><div class="dot">${dotContent}</div><div class="lbl">${st.label}</div></div>`;
+        }).join('')}
+      </div>
+    </div>`;
+      }).join('');
+    }
+
+    // --- New relocation ---
+    document.getElementById('newBtn').onclick = () => document.getElementById('newOverlay').classList.add('open');
+    document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => document.getElementById(b.dataset.close).classList.remove('open'));
+
+    document.getElementById('createBtn').onclick = async () => {
+      const name = document.getElementById('f_name').value.trim();
+      const origin = document.getElementById('f_origin').value.trim();
+      const dest = document.getElementById('f_dest').value.trim();
+      const date = document.getElementById('f_date').value;
+      if (!name || !origin || !dest || !date) { alert('Please fill in customer name, origin, destination, and move date.'); return; }
+      const r = {
+        id: 'r_' + Date.now(),
+        customerName: name,
+        family: document.getElementById('f_family').value.trim(),
+        origin, destination: dest, moveDate: date,
+        owner: document.getElementById('f_owner').value,
+        stations: newStations(),
+        log: document.getElementById('f_notes').value.trim() ? [{ ts: new Date().toISOString(), text: document.getElementById('f_notes').value.trim(), who: 'Intake' }] : []
+      };
+      relocations.push(r);
+      await saveBoard();
+      ['f_name', 'f_family', 'f_origin', 'f_dest', 'f_date', 'f_notes'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('newOverlay').classList.remove('open');
+      render();
+    };
+
+    // --- Detail modal ---
+    let activeTab = 'housing';
+    function openDetail(id) {
+      currentId = id;
+      activeTab = 'housing';
+      document.getElementById('d_msgOut').textContent = '';
+      document.getElementById('d_msgErr').textContent = '';
+      renderDetail();
+      document.getElementById('detailOverlay').classList.add('open');
+    }
+
+    function renderDetail() {
+      const r = relocations.find(x => x.id === currentId);
+      if (!r) return;
+      document.getElementById('d_title').textContent = `${r.customerName} — ${r.origin} to ${r.destination}`;
+      document.getElementById('d_sub').textContent = `Move date ${r.moveDate} · ${r.family || 'family size not noted'} · Owner: ${r.owner}`;
+
+      document.getElementById('d_tabs').innerHTML = STATIONS.map(st => {
+        const s = r.stations[st.key];
+        const stCls = s.status === 'done' ? 'st-done' : s.status === 'inprogress' ? 'st-progress' : s.status === 'blocked' ? 'st-blocked' : '';
+        return `<button class="tab-btn ${st.key === activeTab ? 'active' : ''} ${stCls}" onclick="switchTab('${st.key}')">${st.icon} ${st.label}</button>`;
+      }).join('');
+
+      const s = r.stations[activeTab];
+      const chipDef = [['notstarted', 'Not started'], ['inprogress', 'In progress'], ['done', 'Done'], ['blocked', 'Blocked']];
+      document.getElementById('d_statusRow').innerHTML = chipDef.map(([val, lbl]) =>
+        `<div class="status-chip ${s.status === val ? 'sel-' + val : ''}" onclick="setStatus('${val}')">${lbl}</div>`
+      ).join('');
+
+      const checklistEl = document.getElementById('d_checklist');
+      if (s.checklist.length === 0) {
+        checklistEl.innerHTML = '';
+      } else {
+        checklistEl.innerHTML = s.checklist.map((item, i) =>
+          `<li class="${item.done ? 'checked' : ''}"><input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleItem(${i})"><span>${item.text}</span></li>`
+        ).join('');
+      }
+
+      document.getElementById('d_generateWrap').innerHTML = s.generated
+        ? `<button class="btn btn-ghost btn-sm" onclick="generateChecklist(true)">Regenerate checklist</button>`
+        : `<button class="btn btn-primary btn-sm" onclick="generateChecklist(false)">Generate checklist for ${STATIONS.find(x => x.key === activeTab).label} (AI)</button>
+       <div class="err" id="genErr"></div>`;
+
+      document.getElementById('d_log').innerHTML = (r.log || []).slice().reverse().map(l =>
+        `<div class="log-entry"><b>${new Date(l.ts).toLocaleString()}</b> — ${l.text}</div>`
+      ).join('') || '<div class="log-entry">No notes logged yet.</div>';
+    }
+
+    function switchTab(key) { activeTab = key; renderDetail(); }
+
+    function setStatus(val) {
+      const r = relocations.find(x => x.id === currentId);
+      r.stations[activeTab].status = val;
+      saveBoard();
+      renderDetail();
+      render();
+    }
+
+    function toggleItem(i) {
+      const r = relocations.find(x => x.id === currentId);
+      const item = r.stations[activeTab].checklist[i];
+      item.done = !item.done;
+      const all = r.stations[activeTab].checklist;
+      if (all.length && all.every(x => x.done) && r.stations[activeTab].status !== 'blocked') {
+        r.stations[activeTab].status = 'done';
+      }
+      saveBoard();
+      renderDetail();
+      render();
+    }
+
+    document.getElementById('d_addNoteBtn').onclick = async () => {
+      const val = document.getElementById('d_noteInput').value.trim();
+      if (!val) return;
+      const r = relocations.find(x => x.id === currentId);
+      r.log = r.log || [];
+      r.log.push({ ts: new Date().toISOString(), text: val, who: document.getElementById('whoSelect').value });
+      document.getElementById('d_noteInput').value = '';
+      await saveBoard();
+      renderDetail();
+    };
+
+    // --- AI: generate checklist ---
+    async function generateChecklist(isRegenerate) {
+      const r = relocations.find(x => x.id === currentId);
+      const stLabel = STATIONS.find(x => x.key === activeTab).label;
+      const wrap = document.getElementById('d_generateWrap');
+      wrap.innerHTML = `<span class="spin"></span> Generating ${stLabel.toLowerCase()} checklist…`;
+      try {
+        const prompt = `
+You are an experienced relocation operations manager in India.
+
+Generate ONLY a checklist for the "${stLabel}" stage.
+
+Customer:
+${r.customerName}
+
+Moving:
+${r.origin} → ${r.destination}
+
+Move date:
+${r.moveDate}
+
+Rules:
+
+If Housing:
+- apartment search
+- landlord
+- rent agreement
+- inspection
+- keys
+
+If Movers:
+- packing
+- movers
+- truck
+- loading
+- unloading
+
+If Utilities:
+- electricity
+- internet
+- gas
+- water
+
+If Paperwork:
+- Aadhaar
+- PAN
+- bank
+- rental agreement
+- address update
+
+If Orientation:
+- nearby hospital
+- grocery
+- office commute
+- emergency contacts
+
+Return ONLY JSON.
+
+[
+"task1",
+"task2",
+"task3",
+"task4",
+"task5"
+]
+`;
+        const text = await callGemini(prompt);
+
+        const cleaned = text
+          .replace(/```json/g, "")
+          .replace(/```/g, "")
+          .trim();
+
+        const items = JSON.parse(cleaned);
+
+        r.stations[activeTab].checklist = items.map(t => ({ text: t, done: false }));
+        r.stations[activeTab].generated = true;
+        if (r.stations[activeTab].status === 'notstarted') r.stations[activeTab].status = 'inprogress';
+        await saveBoard();
+        renderDetail();
+        render();
+      } catch (e) {
+        wrap.innerHTML = `<button class="btn btn-primary btn-sm" onclick="generateChecklist(${isRegenerate})">Try again</button>
+      <div class="err">Couldn't generate a checklist right now (${e.message || 'network error'}). You can still add items manually via notes.</div>`;
+      }
+    }
+
+    // --- AI: draft customer message ---
+    document.getElementById('d_draftMsgBtn').onclick = async () => {
+      const r = relocations.find(x => x.id === currentId);
+      const btn = document.getElementById('d_draftMsgBtn');
+      const errEl = document.getElementById('d_msgErr');
+      const outEl = document.getElementById('d_msgOut');
+      errEl.textContent = ''; outEl.textContent = '';
+      btn.innerHTML = '<span class="spin"></span> Drafting…';
+      try {
+        const statusSummary = STATIONS.map(st => `${st.label}: ${r.stations[st.key].status}`).join(', ');
+        const prompt = `Write a short, warm WhatsApp-style status update for a relocation customer named ${r.customerName}, moving from ${r.origin} to ${r.destination} on ${r.moveDate}.
+Current status by phase: ${statusSummary}.
+Tone: friendly, human, reassuring, concise — 3-5 sentences, no corporate stiffness, no markdown formatting. Mention only phases that are meaningfully in progress or done; don't recite every phase mechanically. End with a light next-step or reassurance, not a sales pitch.`;
+        const text = await callGemini(prompt);
+
+        outEl.textContent = text;
+      } catch (e) {
+        console.error(e);
+        errEl.textContent = e.message;
+      }
+      btn.textContent = 'Draft customer WhatsApp update';
+    };
+
+    // --- toolbar events ---
+    document.getElementById('searchBox').oninput = render;
+    document.getElementById('riskFilter').onchange = render;
+    document.getElementById('whoSelect').onchange = render;
+    document.getElementById('refreshBtn').onclick = loadBoard;
+
+    loadBoard();
+  </script>
+</body>
+
+</html>
